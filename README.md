@@ -10,6 +10,25 @@ Kiosuo — это журнал оценок, задачи, фокус-тайме
 
 ---
 
+## скриншоты
+
+<p align="center">
+  <img src="docs/screenshots/02-home.png" width="19%" />
+  <img src="docs/screenshots/03-ai.png" width="19%" />
+  <img src="docs/screenshots/04-grades.png" width="19%" />
+  <img src="docs/screenshots/05-tasks.png" width="19%" />
+  <img src="docs/screenshots/06-more.png" width="19%" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/01-onboarding.png" width="30%" />
+  <img src="docs/screenshots/07-plain.png" width="30%" />
+  <img src="docs/screenshots/08-dark.png" width="30%" />
+</p>
+
+> снято в iPhone 16 Simulator на iOS 26 через GitHub Actions. данные демонстрационные.
+
+---
+
 ## что умеет
 
 | раздел | что внутри |
@@ -25,7 +44,7 @@ Kiosuo — это журнал оценок, задачи, фокус-тайме
 
 Палитра строится из одного seed-цвета: primary, secondary, tertiary, surface-контейнеры и error-цвета. Компоненты (`M3Card`, `M3Button`, `M3Chip`, `M3Backdrop`, `M3TabBar`) используют только токены палитры.
 
-Кнопка **«снять стиль»** на главной (или тумблер в «Ещё» → «Настройки») переключает приложение в системный режим: остаются системные цвета, шрифты и стандартные скругления, исчезают фоновые пятна и кастомные формы. Вернуть стиль можно той же кнопкой.
+Кнопка **«снять стиль»** на главной (или тумблер в «Ещё» → «Настройки») переключает приложение в системный режим: остаются системные цвета и стандартные скругления, исчезают фоновые пятна, плавающий таб-бар и кастомные формы. Вернуть стиль можно той же кнопкой.
 
 ---
 

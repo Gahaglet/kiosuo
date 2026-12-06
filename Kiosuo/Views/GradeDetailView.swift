@@ -79,7 +79,11 @@ struct GradeDetailView: View {
             }
             .toolbarBackground(p.surface.opacity(0.95), for: .navigationBar)
             .sheet(isPresented: $showAddGrade) {
-                GradeEditorView(subject: subject)
+                GradeEditorView(
+                    subject: subject,
+                    initialValue: hypotheticalValue,
+                    initialWeight: hypotheticalWeight
+                )
                     .environmentObject(theme)
             }
             .sheet(item: $editingGrade) { grade in

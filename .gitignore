@@ -6,3 +6,4 @@ xcuserdata/
 Kiosuo.xcodeproj/
 *.ipa
 Payload/
+docs/screenshots/*.log

@@ -104,21 +104,36 @@ struct M3TabBar: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                     .background {
-                        if selection == tab {
+                        if selection == tab && !theme.isPlain {
                             Capsule()
                                 .fill(p.secondaryContainer)
                         }
                     }
-                    .foregroundStyle(selection == tab ? p.onSecondaryContainer : p.onSurfaceVariant)
+                    .foregroundStyle(
+                        theme.isPlain
+                            ? (selection == tab ? Color.accentColor : p.onSurfaceVariant)
+                            : (selection == tab ? p.onSecondaryContainer : p.onSurfaceVariant)
+                    )
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(6)
+        .padding(theme.isPlain ? 0 : 6)
         .background {
-            RoundedRectangle(cornerRadius: theme.isPlain ? 0 : 30, style: .continuous)
-                .fill(p.surfaceContainerHigh)
-                .shadow(color: .black.opacity(theme.isPlain ? 0.06 : 0.14), radius: 20, y: 8)
+            if theme.isPlain {
+                Rectangle()
+                    .fill(p.surface)
+                    .overlay(alignment: .top) {
+                        Rectangle()
+                            .fill(p.outlineVariant.opacity(0.5))
+                            .frame(height: 0.5)
+                    }
+                    .ignoresSafeArea(edges: .bottom)
+            } else {
+                RoundedRectangle(cornerRadius: 30, style: .continuous)
+                    .fill(p.surfaceContainerHigh)
+                    .shadow(color: .black.opacity(0.14), radius: 20, y: 8)
+            }
         }
         .overlay {
             if !theme.isPlain {
@@ -127,7 +142,7 @@ struct M3TabBar: View {
             }
         }
         .padding(.horizontal, theme.isPlain ? 0 : 16)
-        .padding(.top, 8)
+        .padding(.top, theme.isPlain ? 0 : 8)
         .padding(.bottom, theme.isPlain ? 0 : 6)
     }
 }

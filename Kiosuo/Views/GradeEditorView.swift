@@ -20,11 +20,11 @@ struct GradeEditorView: View {
     @State private var date: Date
     @State private var note: String
 
-    init(subject: Subject, grade: Grade? = nil) {
+    init(subject: Subject, grade: Grade? = nil, initialValue: Int = 5, initialWeight: Double = 1) {
         self.subject = subject
         self.grade = grade
-        _value = State(initialValue: grade?.value ?? 5)
-        _weight = State(initialValue: grade?.weight ?? 1)
+        _value = State(initialValue: grade?.value ?? initialValue)
+        _weight = State(initialValue: grade?.weight ?? initialWeight)
         _date = State(initialValue: grade?.date ?? .now)
         _note = State(initialValue: grade?.note ?? "")
     }
