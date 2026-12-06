@@ -173,9 +173,9 @@ final class StudySession {
 
 extension Array where Element == Grade {
     var weightedAverage: Double? {
-        let totalWeight = reduce(0.0) { $0 + max(0.1, $1.weight) }
+        let totalWeight = reduce(0.0) { $0 + Swift.max(0.1, $1.weight) }
         guard totalWeight > 0 else { return nil }
-        let sum = reduce(0.0) { $0 + Double($1.value) * max(0.1, $1.weight) }
+        let sum = reduce(0.0) { $0 + Double($1.value) * Swift.max(0.1, $1.weight) }
         return sum / totalWeight
     }
 }

@@ -644,7 +644,7 @@ struct AboutView: View {
         HStack(spacing: 8) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 12, weight: .bold))
-                .foregroundStyle(.kiosuoPink)
+                .foregroundStyle(Color.kiosuoPink)
             Text(text)
                 .font(.system(.caption, design: .rounded))
                 .foregroundStyle(Color(uiColor: .label))
