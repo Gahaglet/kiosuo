@@ -112,12 +112,16 @@ struct OnboardingView: View {
     private var welcome: some View {
         let p = theme.palette(for: scheme)
         return VStack(spacing: 24) {
-            Image("Logo")
+            Image("Avatar")
                 .resizable()
-                .scaledToFit()
-                .frame(width: 104, height: 104)
-                .clipShape(RoundedRectangle(cornerRadius: theme.isPlain ? 16 : 28, style: .continuous))
-                .shadow(color: p.primary.opacity(0.35), radius: 24, y: 10)
+                .scaledToFill()
+                .frame(width: 112, height: 112)
+                .clipShape(RoundedRectangle(cornerRadius: theme.isPlain ? 16 : 30, style: .continuous))
+                .overlay {
+                    RoundedRectangle(cornerRadius: theme.isPlain ? 16 : 30, style: .continuous)
+                        .stroke(theme.isPlain ? Color(uiColor: .separator) : p.primary.opacity(0.35), lineWidth: 2)
+                }
+                .shadow(color: p.primary.opacity(theme.isPlain ? 0 : 0.35), radius: 24, y: 10)
                 .scaleEffect(appeared ? 1 : 0.8)
                 .opacity(appeared ? 1 : 0)
 

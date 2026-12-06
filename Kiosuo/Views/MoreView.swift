@@ -97,18 +97,17 @@ struct MoreView: View {
 
     private func profile(_ p: M3Palette) -> some View {
         HStack(spacing: 14) {
-            Text(String(userName.prefix(1)).uppercased())
-                .font(.system(size: 26, weight: .black, design: .rounded))
-                .foregroundStyle(p.onPrimary)
+            Image("Avatar")
+                .resizable()
+                .scaledToFill()
                 .frame(width: 64, height: 64)
-                .background(
-                    LinearGradient(
-                        colors: [p.primary, p.tertiary],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
                 .clipShape(Circle())
+                .overlay {
+                    Circle()
+                        .stroke(theme.isPlain ? Color(uiColor: .separator) : p.primary.opacity(0.35), lineWidth: 2)
+                }
+                .shadow(color: p.primary.opacity(theme.isPlain ? 0 : 0.2), radius: 10, y: 4)
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(userName)
@@ -606,7 +605,7 @@ struct AboutView: View {
                                 Label("лицензии", systemImage: "doc.text.fill")
                                     .font(.system(.subheadline, design: .rounded).weight(.bold))
                                     .foregroundStyle(p.onSurface)
-                                Text("Kiosuo распространяется по MIT. OpenAI — отдельный сервис, оплата и лимиты на стороне твоего аккаунта. Иконка и ASCII-настроение — авторские.")
+                                Text("Kiosuo распространяется по MIT. OpenAI — отдельный сервис, оплата и лимиты на стороне твоего аккаунта. Иконка, аватар и ASCII-настроение — авторские.")
                                     .font(.system(.caption, design: .rounded))
                                     .foregroundStyle(p.onSurfaceVariant)
                                     .fixedSize(horizontal: false, vertical: true)

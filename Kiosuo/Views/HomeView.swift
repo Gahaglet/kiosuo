@@ -66,7 +66,19 @@ struct HomeView: View {
     // MARK: - Header
 
     private func header(_ p: M3Palette) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .center, spacing: 12) {
+            Image("Avatar")
+                .resizable()
+                .scaledToFill()
+                .frame(width: 52, height: 52)
+                .clipShape(Circle())
+                .overlay {
+                    Circle()
+                        .stroke(theme.isPlain ? Color(uiColor: .separator) : p.primary.opacity(0.35), lineWidth: 2)
+                }
+                .shadow(color: p.primary.opacity(theme.isPlain ? 0 : 0.18), radius: 10, y: 4)
+                .accessibilityHidden(true)
+
             VStack(alignment: .leading, spacing: 3) {
                 Text(greeting + ",")
                     .font(.system(.subheadline, design: .rounded).weight(.medium))
