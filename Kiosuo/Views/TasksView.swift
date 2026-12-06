@@ -314,6 +314,9 @@ struct TasksView: View {
             NotificationService.cancelTask(id: task.id)
             Haptics.success()
         } else {
+            if task.dueDate > .now {
+                NotificationService.scheduleTask(id: task.id, title: task.title, dueDate: task.dueDate)
+            }
             Haptics.impact(.light)
         }
         try? context.save()

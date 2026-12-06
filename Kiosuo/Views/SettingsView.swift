@@ -77,6 +77,7 @@ struct SettingsView: View {
         }
         .alert("Сбросить к демо-данным?", isPresented: $showResetDemo) {
             Button("Сбросить", role: .destructive) {
+                NotificationService.cancelAllTasks()
                 SampleData.wipe(context)
                 SampleData.seed(context)
                 Haptics.warning()

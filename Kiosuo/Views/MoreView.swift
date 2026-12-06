@@ -82,6 +82,7 @@ struct MoreView: View {
         }
         .alert("Сбросить данные?", isPresented: $showReset) {
             Button("Сбросить", role: .destructive) {
+                NotificationService.cancelAllTasks()
                 SampleData.wipe(context)
                 SampleData.seed(context)
                 Haptics.warning()

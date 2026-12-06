@@ -42,6 +42,17 @@ enum NotificationService {
             .removePendingNotificationRequests(withIdentifiers: ["kiosuo.task.\(id.uuidString)"])
     }
 
+    static func cancelAllTasks() {
+        UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
+            let ids = requests
+                .map(\.identifier)
+                .filter { $0.hasPrefix("kiosuo.task.") }
+            guard !ids.isEmpty else { return }
+            UNUserNotificationCenter.current()
+                .removePendingNotificationRequests(withIdentifiers: ids)
+        }
+    }
+
     static func scheduleFocusDone(minutes: Int) {
         let content = UNMutableNotificationContent()
         content.title = "Фокус завершён"
