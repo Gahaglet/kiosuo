@@ -1,5 +1,7 @@
 # Kiosuo
 
+[![build](https://github.com/Gahaglet/kiosuo/actions/workflows/build.yml/badge.svg)](https://github.com/Gahaglet/kiosuo/actions/workflows/build.yml)
+
 учебный помощник для iPhone, который живёт только на твоём телефоне.
 
 Kiosuo — это журнал оценок, задачи, фокус-таймер, карточки и AI-помощник в одном приложении. Без школьного дневника, без облака и без аккаунта. Интерфейс — Material You 3: один seed-цвет собирает всю палитру, а одна кнопка убирает кастомный стиль и оставляет чистую системную вёрстку.

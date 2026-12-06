@@ -95,6 +95,25 @@ struct AITutorView: View {
                 } label: {
                     Label("Новый чат", systemImage: "square.and.pencil")
                 }
+
+                if !threads.isEmpty {
+                    Menu {
+                        ForEach(threads) { thread in
+                            Button {
+                                switchThread(thread)
+                            } label: {
+                                if thread.id == activeThreadID {
+                                    Label(thread.title, systemImage: "checkmark")
+                                } else {
+                                    Text(thread.title)
+                                }
+                            }
+                        }
+                    } label: {
+                        Label("История чатов", systemImage: "clock.arrow.circlepath")
+                    }
+                }
+
                 Button {
                     showSettings = true
                 } label: {
@@ -478,19 +497,31 @@ struct AITutorView: View {
 
     private func newChat() {
         guard !isSending else { return }
-        guard let threadID = activeThreadID else { return }
-        for message in allMessages where message.threadID == threadID {
-            context.delete(message)
+
+        if let activeThreadID,
+           messages.isEmpty,
+           threads.contains(where: { $0.id == activeThreadID }) {
+            Haptics.impact(.light)
+            return
         }
-        if let thread = threads.first(where: { $0.id == threadID }) {
-            thread.title = "Новый чат"
-            thread.updatedAt = .now
-        }
+
+        let thread = ChatThread(title: "Новый чат")
+        context.insert(thread)
         try? context.save()
+        activeThreadID = thread.id
         streamingText = ""
         errorText = nil
         lastPrompt = ""
         Haptics.impact(.light)
+    }
+
+    private func switchThread(_ thread: ChatThread) {
+        guard !isSending, thread.id != activeThreadID else { return }
+        activeThreadID = thread.id
+        streamingText = ""
+        errorText = nil
+        lastPrompt = ""
+        Haptics.selection()
     }
 
     private func scrollToBottom(_ proxy: ScrollViewProxy, animated: Bool = true) {

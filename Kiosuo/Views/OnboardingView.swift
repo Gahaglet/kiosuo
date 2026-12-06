@@ -400,7 +400,39 @@ struct OnboardingView: View {
                 priority: 1
             )
         )
-        context.insert(Deck(name: "Мои карточки"))
+        context.insert(
+            StudyTask(
+                title: "Повторить конспект",
+                details: "10 минут на главные тезисы",
+                dueDate: Calendar.current.date(byAdding: .day, value: 2, to: .now) ?? .now,
+                priority: 0
+            )
+        )
+
+        let deck = Deck(name: "Мои карточки")
+        context.insert(deck)
+        let starterCards = [
+            ("improve", "улучшать"),
+            ("although", "хотя"),
+            ("research", "исследование"),
+            ("available", "доступный"),
+            ("achieve", "достигать"),
+            ("however", "однако")
+        ]
+        for (front, back) in starterCards {
+            context.insert(Flashcard(deckID: deck.id, front: front, back: back))
+        }
+
+        for offset in [1, 3, 5, 6] {
+            context.insert(
+                StudySession(
+                    date: Calendar.current.date(byAdding: .day, value: -offset, to: .now) ?? .now,
+                    minutes: offset == 3 ? 50 : 25,
+                    label: "Фокус"
+                )
+            )
+        }
+
         try? context.save()
     }
 }
