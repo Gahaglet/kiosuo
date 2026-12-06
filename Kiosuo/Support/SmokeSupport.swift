@@ -35,8 +35,9 @@ enum SmokeSupport {
         guard isEnabled else { return }
 
         UserDefaults.standard.set(true, forKey: "kiosuo.hasOnboarded")
-        if UserDefaults.standard.string(forKey: "kiosuo.name") == nil {
-            UserDefaults.standard.set("друг", forKey: "kiosuo.name")
+        let nameKey = "kiosuo.userName"
+        if (UserDefaults.standard.string(forKey: nameKey) ?? "").isEmpty {
+            UserDefaults.standard.set("друг", forKey: nameKey)
         }
         SampleData.seedIfNeeded(context)
     }
