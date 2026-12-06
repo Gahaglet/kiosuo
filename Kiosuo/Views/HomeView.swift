@@ -132,8 +132,12 @@ struct HomeView: View {
                     Spacer()
 
                     ZStack {
-                        ProgressRing(progress: progress, lineWidth: 10, colors: [p.onPrimaryContainer, p.primary])
-                            .frame(width: 82, height: 82)
+                        ProgressRing(
+                            progress: progress,
+                            lineWidth: 10,
+                            colors: theme.isPlain ? [p.primary, p.tertiary] : [p.onPrimaryContainer, p.primary]
+                        )
+                        .frame(width: 82, height: 82)
                         Text(grades.isEmpty ? "0%" : "\(Int(round(progress * 100)))%")
                             .font(.system(.caption, design: .rounded).weight(.black))
                             .foregroundStyle(p.onPrimaryContainer)
