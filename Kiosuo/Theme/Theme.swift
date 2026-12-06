@@ -255,6 +255,15 @@ final class ThemeManager: ObservableObject {
         seedHex = defaults.string(forKey: Keys.seed) ?? "#FF6FB5"
         isPlain = defaults.bool(forKey: Keys.plain)
         appearance = AppearanceMode(rawValue: defaults.string(forKey: Keys.appearance) ?? "") ?? .system
+
+        #if DEBUG
+        if SmokeSupport.wantsPlainStyle {
+            isPlain = true
+        }
+        if SmokeSupport.wantsDarkAppearance {
+            appearance = .dark
+        }
+        #endif
     }
 
     var colorScheme: ColorScheme? { appearance.colorScheme }

@@ -1,0 +1,44 @@
+//
+//  SmokeSupport.swift
+//  Kiosuo
+//
+//  Debug-only launch flags used by the CI screenshot workflow.
+//  They never compile into Release builds.
+//
+
+import Foundation
+import SwiftData
+
+#if DEBUG
+enum SmokeSupport {
+    private static let arguments = ProcessInfo.processInfo.arguments
+
+    static var isEnabled: Bool {
+        arguments.contains("-kiosuoSmoke")
+    }
+
+    static var requestedTab: AppTab? {
+        guard let index = arguments.firstIndex(of: "-kiosuoTab"),
+              arguments.indices.contains(index + 1) else { return nil }
+        return AppTab(rawValue: arguments[index + 1])
+    }
+
+    static var wantsPlainStyle: Bool {
+        arguments.contains("-kiosuoPlain")
+    }
+
+    static var wantsDarkAppearance: Bool {
+        arguments.contains("-kiosuoDark")
+    }
+
+    static func prepare(_ context: ModelContext) {
+        guard isEnabled else { return }
+
+        UserDefaults.standard.set(true, forKey: "kiosuo.hasOnboarded")
+        if UserDefaults.standard.string(forKey: "kiosuo.name") == nil {
+            UserDefaults.standard.set("друг", forKey: "kiosuo.name")
+        }
+        SampleData.seedIfNeeded(context)
+    }
+}
+#endif

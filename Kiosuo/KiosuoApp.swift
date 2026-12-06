@@ -28,6 +28,10 @@ struct KiosuoApp: App {
         } catch {
             fatalError("Не удалось открыть локальную базу Kiosuo: \(error)")
         }
+
+        #if DEBUG
+        SmokeSupport.prepare(container.mainContext)
+        #endif
     }
 
     var body: some Scene {

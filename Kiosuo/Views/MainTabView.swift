@@ -48,6 +48,14 @@ enum AppTab: String, CaseIterable, Identifiable {
 struct MainTabView: View {
     @State private var tab: AppTab = .home
 
+    init() {
+        #if DEBUG
+        if let requested = SmokeSupport.requestedTab {
+            _tab = State(initialValue: requested)
+        }
+        #endif
+    }
+
     var body: some View {
         Group {
             switch tab {
