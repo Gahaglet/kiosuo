@@ -23,7 +23,13 @@ struct HomeView: View {
     @Query(sort: \StudySession.date, order: .reverse) private var sessions: [StudySession]
 
     @State private var showFocus = false
-    @State private var showSchool = false
+    @State private var showSchool: Bool = {
+        #if DEBUG
+        return SmokeSupport.wantsSchoolSheet
+        #else
+        return false
+        #endif
+    }()
     @State private var tipIndex = 0
 
     private let tips = [

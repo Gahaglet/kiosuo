@@ -23,6 +23,12 @@ struct OnboardingView: View {
     @State private var appeared = false
     @State private var showSchoolLogin = false
 
+    init() {
+        #if DEBUG
+        _step = State(initialValue: SmokeSupport.onboardingStep ?? 0)
+        #endif
+    }
+
     private struct SubjectOption: Identifiable {
         let name: String
         let icon: String

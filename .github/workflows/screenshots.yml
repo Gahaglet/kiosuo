@@ -75,10 +75,20 @@ jobs:
           xcrun simctl io "$UDID" screenshot docs/screenshots/01-onboarding.png
           xcrun simctl terminate "$UDID" "$APP" || true
 
+          xcrun simctl launch "$UDID" "$APP" -kiosuoSmoke -kiosuoOnboarding -kiosuoOnboardingStep 3
+          sleep 4
+          xcrun simctl io "$UDID" screenshot docs/screenshots/09-school-onboarding.png
+          xcrun simctl terminate "$UDID" "$APP" || true
+
           # First smoke launch also seeds the demo store; give it time to finish.
           xcrun simctl launch "$UDID" "$APP" -kiosuoSmoke -kiosuoTab home
           sleep 8
           xcrun simctl io "$UDID" screenshot docs/screenshots/02-home.png
+          xcrun simctl terminate "$UDID" "$APP" || true
+
+          xcrun simctl launch "$UDID" "$APP" -kiosuoSmoke -kiosuoTab home -kiosuoSchoolSheet
+          sleep 4
+          xcrun simctl io "$UDID" screenshot docs/screenshots/10-school-sheet.png
           xcrun simctl terminate "$UDID" "$APP" || true
 
           index=3
