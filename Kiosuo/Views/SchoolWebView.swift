@@ -257,7 +257,15 @@ struct SchoolWebView: UIViewRepresentable {
               var xhr = this;
               if (isCallback(xhr.__kiosuoURL)) {
                 xhr.addEventListener('load', function () {
-                  try { scan(xhr.responseText); } catch (e) {}
+                  try {
+                    if (xhr.responseType === 'json' && xhr.response) {
+                      scan(xhr.response);
+                    } else {
+                      scan(xhr.responseText);
+                    }
+                  } catch (e) {
+                    try { scan(xhr.response); } catch (e2) {}
+                  }
                 });
               }
               return originalSend.apply(this, arguments);
