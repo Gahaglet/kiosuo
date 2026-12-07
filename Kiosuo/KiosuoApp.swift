@@ -9,6 +9,8 @@ import SwiftData
 @main
 struct KiosuoApp: App {
     @StateObject private var theme = ThemeManager()
+    @StateObject private var school = SchoolSessionStore()
+    @Environment(\.scenePhase) private var scenePhase
     private let container: ModelContainer
 
     init() {
@@ -38,7 +40,11 @@ struct KiosuoApp: App {
         WindowGroup {
             RootView()
                 .environmentObject(theme)
+                .environmentObject(school)
                 .preferredColorScheme(theme.colorScheme)
+                .onChange(of: scenePhase, initial: true) { _, phase in
+                    school.handleScenePhase(phase)
+                }
         }
         .modelContainer(container)
     }

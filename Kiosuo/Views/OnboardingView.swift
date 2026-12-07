@@ -8,6 +8,7 @@ import SwiftData
 
 struct OnboardingView: View {
     @EnvironmentObject private var theme: ThemeManager
+    @EnvironmentObject private var school: SchoolSessionStore
     @Environment(\.colorScheme) private var scheme
     @Environment(\.modelContext) private var context
 
@@ -20,6 +21,7 @@ struct OnboardingView: View {
     @State private var apiKey = ""
     @State private var demoMode = true
     @State private var appeared = false
+    @State private var showSchoolLogin = false
 
     private struct SubjectOption: Identifiable {
         let name: String
@@ -66,12 +68,17 @@ struct OnboardingView: View {
                 appeared = true
             }
         }
+        .sheet(isPresented: $showSchoolLogin) {
+            SchoolLoginView()
+                .environmentObject(theme)
+                .environmentObject(school)
+        }
     }
 
     private var progress: some View {
         let p = theme.palette(for: scheme)
         return HStack(spacing: 6) {
-            ForEach(0..<4, id: \.self) { index in
+            ForEach(0..<5, id: \.self) { index in
                 Capsule()
                     .fill(index <= step ? (theme.isPlain ? Color.accentColor : p.primary) : p.outlineVariant.opacity(0.5))
                     .frame(width: index == step ? 24 : 8, height: 8)
@@ -103,6 +110,7 @@ struct OnboardingView: View {
         case 0: welcome
         case 1: profile
         case 2: aiSetup
+        case 3: schoolSetup
         default: finish
         }
     }
@@ -137,6 +145,7 @@ struct OnboardingView: View {
             VStack(spacing: 10) {
                 featureRow(icon: "sparkles", title: "AI-помощник", text: "объяснит тему, соберёт план и проверит решение")
                 featureRow(icon: "chart.bar.fill", title: "VISUAL оценки", text: "журнал, графики и «а что если» без таблиц")
+                featureRow(icon: "building.columns.fill", title: "Школьный дневник", text: "вход через Госуслуги и пинг сессии")
                 featureRow(icon: "paintbrush.pointed.fill", title: "Material You 3", text: "и одна кнопка, чтобы снять весь стиль")
             }
             .padding(.top, 4)
@@ -276,6 +285,72 @@ struct OnboardingView: View {
         }
     }
 
+    private var schoolSetup: some View {
+        let p = theme.palette(for: scheme)
+        return VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("подключим дневник?")
+                    .font(.system(size: 30, weight: .black, design: .rounded))
+                    .foregroundStyle(p.onSurface)
+                Text("Kiosuo откроет настоящий pwa.kiasuo.ru и даст войти через Госуслуги. Приложение не подделывает школьный дневник — оно просто держит твою сессию активной.")
+                    .font(.system(.subheadline, design: .rounded))
+                    .foregroundStyle(p.onSurfaceVariant)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            M3Card(padding: 18) {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 12) {
+                        Image(systemName: school.hasSession ? "checkmark.seal.fill" : "building.columns.fill")
+                            .font(.system(size: 20, weight: .bold))
+                            .foregroundStyle(school.hasSession ? p.primary : p.tertiary)
+                            .frame(width: 46, height: 46)
+                            .background((school.hasSession ? p.primary : p.tertiary).opacity(0.13))
+                            .clipShape(RoundedRectangle(cornerRadius: theme.isPlain ? 9 : 15, style: .continuous))
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(school.hasSession ? "дневник подключён" : "вход через Госуслуги")
+                                .font(.system(.headline, design: .rounded).weight(.bold))
+                                .foregroundStyle(p.onSurface)
+                            Text(school.hasSession ? "\(school.statusTitle) · \(school.lastPingLabel)" : "логин и SMS-код вводятся на сайте ESIA")
+                                .font(.system(.caption2, design: .rounded))
+                                .foregroundStyle(p.onSurfaceVariant)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        Spacer(minLength: 0)
+                    }
+
+                    Text(school.hasSession
+                         ? "Пока Kiosuo открыт, раз в минуту уходит авторизованный запрос к diaryapi.kiasuo.ru. Пароль приложение не видит — в Keychain лежит только токен сессии."
+                         : "Пароль вводится на сайте Госуслуг и не попадает в Kiosuo. После входа приложение сохранит токен в Keychain и будет пинговать дневник каждую минуту, пока открыто.")
+                        .font(.system(.caption, design: .rounded))
+                        .foregroundStyle(p.onSurfaceVariant)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    M3Button(school.hasSession ? "Открыть дневник" : "Войти в дневник", icon: "arrow.up.right", kind: .tonal) {
+                        showSchoolLogin = true
+                    }
+                }
+            }
+
+            M3Button("Дальше", icon: "arrow.right") {
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) {
+                    step = 4
+                }
+            }
+
+            Button("пропустить — подключу позже") {
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) {
+                    step = 4
+                }
+            }
+            .font(.system(.caption, design: .rounded).weight(.semibold))
+            .foregroundStyle(p.onSurfaceVariant)
+            .frame(maxWidth: .infinity)
+        }
+    }
+
     private var finish: some View {
         let p = theme.palette(for: scheme)
         let chosen = selectedSubjects.isEmpty ? 3 : selectedSubjects.count
@@ -289,7 +364,7 @@ struct OnboardingView: View {
                 Text("всё готово")
                     .font(.system(size: 32, weight: .black, design: .rounded))
                     .foregroundStyle(p.onSurface)
-                Text("\(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "друг" : name), \(chosen) предмета, \(demoMode && apiKey.isEmpty ? "демо-AI" : "AI на связи").")
+                Text("\(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "друг" : name), \(chosen) предмета, \(demoMode && apiKey.isEmpty ? "демо-AI" : "AI на связи"), дневник \(school.hasSession ? "подключён" : "позже").")
                     .font(.system(.subheadline, design: .rounded))
                     .foregroundStyle(p.onSurfaceVariant)
                     .multilineTextAlignment(.center)

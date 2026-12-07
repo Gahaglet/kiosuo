@@ -10,6 +10,7 @@ import UIKit
 
 struct SettingsView: View {
     @EnvironmentObject private var theme: ThemeManager
+    @EnvironmentObject private var school: SchoolSessionStore
     @Environment(\.colorScheme) private var scheme
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -20,6 +21,7 @@ struct SettingsView: View {
     @AppStorage("kiosuo.aiModel") private var aiModel = "gpt-4o-mini"
 
     @State private var showAISettings = false
+    @State private var showSchool = false
     @State private var showResetDemo = false
     @State private var notificationStatus: UNAuthorizationStatus = .notDetermined
     @State private var keyPresent = KeychainStore.hasKey
@@ -40,6 +42,7 @@ struct SettingsView: View {
                         appearanceCard(p)
                         accentCard(p)
                         styleCard(p)
+                        schoolCard(p)
                         aiCard(p)
                         notificationsCard(p)
                         dataCard(p)
@@ -65,6 +68,11 @@ struct SettingsView: View {
         .sheet(isPresented: $showAISettings) {
             AISettingsView()
                 .environmentObject(theme)
+        }
+        .sheet(isPresented: $showSchool) {
+            SchoolView()
+                .environmentObject(theme)
+                .environmentObject(school)
         }
         .onAppear {
             keyPresent = KeychainStore.hasKey
@@ -237,6 +245,53 @@ struct SettingsView: View {
                 ) {
                     theme.toggleStyle()
                 }
+            }
+        }
+    }
+
+    // MARK: - School diary
+
+    private func schoolCard(_ p: M3Palette) -> some View {
+        M3Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Label("школьный дневник", systemImage: "building.columns.fill")
+                        .font(.system(.subheadline, design: .rounded).weight(.bold))
+                        .foregroundStyle(p.onSurface)
+                    Spacer()
+                    Text(school.shortStatus)
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .foregroundStyle(school.hasSession ? p.primary : p.onSurfaceVariant)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(school.hasSession ? p.primaryContainer : p.surfaceContainerHigh)
+                        .clipShape(Capsule())
+                }
+
+                Text(school.hasSession
+                     ? "\(school.lastPingLabel). авторизованный GET /diary/me уходит раз в минуту, пока Kiosuo открыт."
+                     : "войди через Госуслуги на pwa.kiasuo.ru. Kiosuo сохранит только токен сессии в Keychain.")
+                    .font(.system(.caption2, design: .rounded))
+                    .foregroundStyle(p.onSurfaceVariant)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if school.hasSession {
+                    Toggle(isOn: $school.isPingEnabled) {
+                        Text("пинговать каждые 60 секунд")
+                            .font(.system(.caption, design: .rounded).weight(.semibold))
+                            .foregroundStyle(p.onSurface)
+                    }
+                    .tint(theme.isPlain ? .accentColor : p.primary)
+                }
+
+                M3Button(school.hasSession ? "Открыть дневник" : "Войти в дневник", icon: "arrow.up.right", kind: .tonal) {
+                    showSchool = true
+                }
+
+                Text("в фоне iOS не гарантирует сеть каждую минуту — пинг работает, пока приложение открыто.")
+                    .font(.system(.caption2, design: .rounded))
+                    .foregroundStyle(p.onSurfaceVariant.opacity(0.8))
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

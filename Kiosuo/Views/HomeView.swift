@@ -11,6 +11,7 @@ struct HomeView: View {
     @Binding var selectedTab: AppTab
 
     @EnvironmentObject private var theme: ThemeManager
+    @EnvironmentObject private var school: SchoolSessionStore
     @Environment(\.colorScheme) private var scheme
     @Environment(\.modelContext) private var context
 
@@ -22,6 +23,7 @@ struct HomeView: View {
     @Query(sort: \StudySession.date, order: .reverse) private var sessions: [StudySession]
 
     @State private var showFocus = false
+    @State private var showSchool = false
     @State private var tipIndex = 0
 
     private let tips = [
@@ -44,6 +46,7 @@ struct HomeView: View {
                     VStack(spacing: 18) {
                         header(p)
                         heroCard(p)
+                        SchoolStatusCard { showSchool = true }
                         quickActions(p)
                         nextTaskSection(p)
                         weekChart(p)
@@ -59,6 +62,11 @@ struct HomeView: View {
             .sheet(isPresented: $showFocus) {
                 FocusView()
                     .environmentObject(theme)
+            }
+            .sheet(isPresented: $showSchool) {
+                SchoolView()
+                    .environmentObject(theme)
+                    .environmentObject(school)
             }
         }
     }

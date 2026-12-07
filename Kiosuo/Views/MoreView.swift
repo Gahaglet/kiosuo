@@ -9,6 +9,7 @@ import SwiftData
 private enum MoreDestination: String, Identifiable {
     case flashcards
     case focus
+    case school
     case achievements
     case settings
     case about
@@ -18,6 +19,7 @@ private enum MoreDestination: String, Identifiable {
 
 struct MoreView: View {
     @EnvironmentObject private var theme: ThemeManager
+    @EnvironmentObject private var school: SchoolSessionStore
     @Environment(\.colorScheme) private var scheme
     @Environment(\.modelContext) private var context
 
@@ -61,10 +63,16 @@ struct MoreView: View {
                 FlashcardsView().environmentObject(theme)
             case .focus:
                 FocusView().environmentObject(theme)
+            case .school:
+                SchoolView()
+                    .environmentObject(theme)
+                    .environmentObject(school)
             case .achievements:
                 AchievementsView().environmentObject(theme)
             case .settings:
-                SettingsView().environmentObject(theme)
+                SettingsView()
+                    .environmentObject(theme)
+                    .environmentObject(school)
             case .about:
                 AboutView().environmentObject(theme)
             }
@@ -215,6 +223,16 @@ struct MoreView: View {
             divider(p)
             menuRow(icon: "timer", title: "Фокус", subtitle: "помодоро и статистика", tint: p.tertiary, p: p) {
                 destination = .focus
+            }
+            divider(p)
+            menuRow(
+                icon: "building.columns.fill",
+                title: "Школьный дневник",
+                subtitle: school.hasSession ? "\(school.shortStatus) · пинг 60 сек" : "вход через Госуслуги",
+                tint: p.tertiary,
+                p: p
+            ) {
+                destination = .school
             }
             divider(p)
             menuRow(icon: "trophy.fill", title: "Достижения", subtitle: "маленькие победы", tint: p.secondary, p: p) {
